@@ -51,7 +51,7 @@
 .ba-fab:hover{transform:scale(1.06)}
 .ba-fab img{width:100%;height:100%;display:block;border-radius:50%}
 .ba-fab-tip{position:absolute;bottom:70px;left:0;white-space:nowrap;background:#fff;color:#0b2341;font:700 13px/1.4 "Cairo",system-ui,sans-serif;padding:6px 10px;border-radius:10px;box-shadow:0 4px 14px rgb(0 0 0 / .25)}
-.ba-win{position:fixed;bottom:94px;left:18px;z-index:9991;width:min(380px,calc(100vw - 36px));height:min(600px,calc(100vh - 120px));display:flex;flex-direction:column;background:#f4f7fb;color:#0b2341;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgb(0 0 0 / .4);border-top:6px solid #ff7a1a;font:15px/1.6 "Cairo","Heebo",system-ui,Tahoma,sans-serif;direction:rtl;text-align:right}
+.ba-win{position:fixed;bottom:94px;left:18px;z-index:9991;width:min(380px,calc(100vw - 36px));height:min(600px,calc(100vh - 120px));display:flex;flex-direction:column;background:#f4f7fb;color:#0b2341;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgb(0 0 0 / .4);border-top:6px solid #ff7a1a;font:15px/1.6 "Cairo","Heebo",system-ui,Tahoma,sans-serif;direction:rtl;text-align:start}
 .ba-win *{box-sizing:border-box}
 .ba-head{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#0b2341;color:#fff}
 .ba-head img{width:44px;height:44px;border-radius:50%;background:#fff}
@@ -122,7 +122,8 @@
   /* ------------------------------------------------------------------
      5) البحث في بنك الأجوبة (توحيد الحروف + حذف التشكيل و"ال")
      ------------------------------------------------------------------ */
-  const STOP = new Set(['ما','ماذا','ماهو','ماهي','كيف','هل','في','من','على','عن','الي','الى','او','و','هو','هي','انا','انت','اين','متى','لماذا','لم','لا','مع','هذا','هذه','ذلك','التي','الذي','كان','يكون','عندي','لدي','اريد','ممكن','يمكن','اذا','ان','بعد','قبل','كل','اي','شو','ليش','وين','بدي','عشان','the','a','an','is','how','what','to','of','in','i']);
+  const STOP = new Set(['ما','ماذا','ماهو','ماهي','كيف','هل','في','من','على','عن','الي','الى','او','و','هو','هي','انا','انت','اين','متى','لماذا','لم','لا','مع','هذا','هذه','ذلك','التي','الذي','كان','يكون','عندي','لدي','اريد','ممكن','يمكن','اذا','ان','بعد','قبل','كل','اي','شو','ليش','وين','بدي','عشان','the','a','an','is','how','what','to','of','in','i','do','can','my','me','you','where','when','why','are',
+    'מה','איך','של','את','על','זה','יש','אני','האם','מתי','למה','איפה','אפשר','לי','אתה','הוא','היא','עם','או','גם','רוצה']);
   // توحيد النص: أ/إ/آ=ا، ة=ه، ى=ي، حذف التشكيل والتطويل وعلامات الترقيم
   const norm = s => String(s || '').toLowerCase()
     .replace(/[ً-ٰٟـ]/g, '')
@@ -142,10 +143,11 @@
 
   // الأسئلة العلمية (شرح مادة، حساب، كود، توصيل…) لا يجيب عنها الوكيل: تُحوَّل للأستاذ مباشرة.
   // الكلمات مكتوبة بعد التوحيد وحذف "ال" (مثل: مقاومه لا المقاومة).
-  const SCI = ['قانون','اوم','تيار','جهد','فولت','امبير','واط','قدره','طاقه','مقاومه','مقاومات','مكثف','ترانزستور','ديود','دايود','ثنائي','بوابه','بوابات','منطقي','منطقيه','دائره','داره','توالي','توازي','دارات','احسب','معادله','مساله','تمرين','حل','اشرح','فرق','كود','برمج','متغير','مصفوفه','حلقه','داله','شرط','شرطيه','خوارزميه','اوصل','توصيل','اسلاك','محرك','سيرفو','حساس','مستشعر','ليد','led','pwm','arduino','esp32','c#','if','for','while','int','string','pinmode','digitalwrite','analogread','analogwrite','serial','delay','servo','sensor','voltage','current','resistor','ohm','code','binary','loop','array','blink'];
+  const SCI = ['قانون','اوم','تيار','جهد','فولت','امبير','واط','قدره','طاقه','مقاومه','مقاومات','مكثف','ترانزستور','ديود','دايود','ثنائي','بوابه','بوابات','منطقي','منطقيه','دائره','داره','توالي','توازي','دارات','احسب','معادله','مساله','تمرين','حل','اشرح','فرق','كود','برمج','متغير','مصفوفه','حلقه','داله','شرط','شرطيه','خوارزميه','اوصل','توصيل','اسلاك','محرك','سيرفو','حساس','مستشعر','ليد','led','pwm','arduino','esp32','c#','if','for','while','int','string','pinmode','digitalwrite','analogread','analogwrite','serial','delay','servo','sensor','voltage','current','resistor','ohm','code','binary','loop','array','blink','resistance','capacitor','transistor','diode','circuit','series','parallel','calculate','equation','exercise','variable','function','motor','formula',
+    'חוק','אום','זרם','מתח','התנגדות','נגד','נגדים','קבל','טרנזיסטור','דיודה','מעגל','טורי','מקבילי','חשב','חישוב','נוסחה','תרגיל','קוד','משתנה','לולאה','מערך','פונקציה','חיישן','מנוע','סרוו','שער','לוגי','בינארי','הסבר','תסביר'];
   const isScience = text => {
     if (/\d+(\.\d+)?\s*(v|ma|a|w|ω|ohm|kω|k|mf|uf|µf|hz)\b/i.test(text) || /[=+*/^]\s*\d/.test(text)) return true; // أرقام بوحدات أو عمليات حسابية
-    return toks(text).some(t => SCI.some(k => t === k || (k.length >= 4 && t.startsWith(k))));
+    return toks(text).some(w => SCI.some(k => w === k || (k.length >= 4 && w.startsWith(k)) || (/[\u0590-\u05FF]/.test(k) && k.length >= 3 && w.includes(k))));
   };
 
   let BANK = [];             // [{q, a, l, qt:[], kw:[[...tokens]]}]
@@ -189,27 +191,107 @@
   };
 
   /* ------------------------------------------------------------------
+     5ب) اللغات: يتبع الوكيل لغة الموقع (ع / עב / EN) ويتبدّل فورًا عند تغييرها
+     ------------------------------------------------------------------ */
+  const TX = {
+    ar: {
+      fab: 'افتح محادثة مساعد الأستاذ صالح', win: 'مساعد الأستاذ صالح الآلي', title: 'مساعد الأستاذ صالح',
+      sub: 'مساعد آلي للأسئلة العامة · الأسئلة العلمية تُحوَّل للأستاذ', close: 'إغلاق', input: 'اكتب ردّك', send: 'إرسال',
+      inq: 'الاستفسارات', contact: 'أريد التواصل مع الأستاذ',
+      vName: 'اكتب اسمًا من 2 إلى 60 حرفًا.', vQ: 'اكتب سؤالك بكلمات أكثر قليلًا.', vQlong: 'السؤال طويل جدًا (الحد 1000 حرف).',
+      vAge: 'اكتب العمر بالأرقام (مثل 16) أو اضغط «تخطي».', vPhone: 'اكتب رقم هاتف صحيحًا، مثل 05XXXXXXXX.',
+      hello: 'مرحبًا، أنا مساعد الأستاذ صالح الآلي 👋 ما اسمك؟', phName: 'اكتب اسمك', who: 'عرّفني بنفسك', grade: 'في أي صف أنت؟',
+      age: 'كم عمرك؟ (يمكنك التخطي)', skip: 'تخطي', phAge: 'العمر بالأرقام',
+      privacy: 'تُستخدم بياناتك للرد عليك فقط. إن كان عمرك أقل من 18، فاستأذن ولي أمرك أو اكتب رقمه.', phone: 'ما رقم هاتفك؟',
+      open: 'افتح الدرس', helped: 'هل أفادتك؟', yesHelped: 'نعم، أفادتني', no: 'لا', ask: 'ما سؤالك؟', phQ: 'اكتب سؤالك',
+      sci: 'هذا سؤال علمي، والأستاذ صالح هو من يجيب عن الأسئلة العلمية بنفسه. سأحوّل سؤالك إليه.',
+      mean: 'هل تقصد أحد هذه الأسئلة؟', none: 'لا شيء منها', fwd: 'سأحوّل سؤالك إلى الأستاذ صالح.',
+      kName: 'الاسم', kRole: 'الصفة', kGrade: 'الصف', kAge: 'العمر', kPhone: 'الهاتف', kQ: 'السؤال', noAge: 'لم يُذكر', kRoleGrade: 'الصفة والصف',
+      editWhat: 'ماذا تريد أن تعدّل؟', reName: 'اكتب اسمك من جديد:', reQ: 'اكتب سؤالك من جديد:', summary: 'هذا ملخص طلبك:', edit: 'تعديل',
+      sending: 'جارٍ الإرسال…', ok: 'تم استلام سؤالك بنجاح ✔ سيتواصل معك الأستاذ صالح قريبًا.', okId: 'رقم الاستفسار: ',
+      notConf: 'الإرسال غير مفعّل بعد في الموقع. إجاباتك محفوظة في هذه النافذة.', fail: 'لم يتم الإرسال. تحقّق من الإنترنت. إجاباتك محفوظة.', retry: 'إعادة المحاولة',
+      glad: 'سعيد أنني ساعدتك! هل لديك سؤال آخر؟', yesMore: 'نعم، سؤال آخر', noThanks: 'لا، شكرًا', yes: 'نعم', more: 'هل لديك سؤال آخر؟',
+      bye1: n => 'بالتوفيق يا ' + n + '! إن احتجت الأستاذ اضغط «أريد التواصل مع الأستاذ».', bye2: n => 'بالتوفيق يا ' + n + '!',
+      direct: 'ما سؤالك أو رسالتك للأستاذ صالح؟',
+      roles: { 'طالب': 'طالب', 'ولي أمر': 'ولي أمر', 'غير ذلك': 'غير ذلك' }, grades: { 'عاشر': 'عاشر', 'حادي عشر': 'حادي عشر', 'ثاني عشر': 'ثاني عشر' }
+    },
+    he: {
+      fab: 'פתיחת צ׳אט עם העוזר של המורה סאלח', win: 'העוזר האוטומטי של המורה סאלח', title: 'העוזר של המורה סאלח',
+      sub: 'עוזר אוטומטי לשאלות כלליות · שאלות מקצועיות מועברות למורה', close: 'סגירה', input: 'כתבו תשובה', send: 'שליחה',
+      inq: 'פניות', contact: 'אני רוצה לפנות למורה',
+      vName: 'כתבו שם באורך 2 עד 60 תווים.', vQ: 'כתבו את השאלה במעט יותר מילים.', vQlong: 'השאלה ארוכה מדי (עד 1000 תווים).',
+      vAge: 'כתבו גיל במספרים (למשל 16) או לחצו «דילוג».', vPhone: 'כתבו מספר טלפון תקין, למשל 05XXXXXXXX.',
+      hello: 'שלום, אני העוזר האוטומטי של המורה סאלח 👋 איך קוראים לך?', phName: 'כתבו את שמכם', who: 'ספרו לי מי אתם', grade: 'באיזו כיתה את/ה?',
+      age: 'בן/בת כמה את/ה? (אפשר לדלג)', skip: 'דילוג', phAge: 'גיל במספרים',
+      privacy: 'הפרטים שלכם משמשים רק כדי לחזור אליכם. אם אתם מתחת לגיל 18, בקשו רשות מהורה או כתבו את המספר שלו.', phone: 'מה מספר הטלפון שלך?',
+      open: 'לפתיחת השיעור', helped: 'זה עזר לך?', yesHelped: 'כן, זה עזר', no: 'לא', ask: 'מה השאלה שלך?', phQ: 'כתבו את השאלה',
+      sci: 'זו שאלה מקצועית, והמורה סאלח עונה על שאלות מקצועיות בעצמו. אעביר אליו את השאלה.',
+      mean: 'האם התכוונת לאחת מהשאלות האלה?', none: 'אף אחת מהן', fwd: 'אעביר את השאלה שלך למורה סאלח.',
+      kName: 'שם', kRole: 'תפקיד', kGrade: 'כיתה', kAge: 'גיל', kPhone: 'טלפון', kQ: 'שאלה', noAge: 'לא צוין', kRoleGrade: 'תפקיד וכיתה',
+      editWhat: 'מה תרצו לשנות?', reName: 'כתבו שוב את שמכם:', reQ: 'כתבו שוב את השאלה:', summary: 'זה סיכום הפנייה שלך:', edit: 'עריכה',
+      sending: 'שולח…', ok: 'השאלה התקבלה בהצלחה ✔ המורה סאלח יחזור אליך בקרוב.', okId: 'מספר פנייה: ',
+      notConf: 'השליחה עדיין לא הופעלה באתר. התשובות שלך שמורות בחלון הזה.', fail: 'השליחה נכשלה. בדקו את האינטרנט. התשובות שלכם שמורות.', retry: 'ניסיון חוזר',
+      glad: 'שמח שעזרתי! יש לך שאלה נוספת?', yesMore: 'כן, שאלה נוספת', noThanks: 'לא, תודה', yes: 'כן', more: 'יש לך שאלה נוספת?',
+      bye1: n => 'בהצלחה, ' + n + '! אם צריך את המורה, לחצו «אני רוצה לפנות למורה».', bye2: n => 'בהצלחה, ' + n + '!',
+      direct: 'מה השאלה או ההודעה שלך למורה סאלח?',
+      roles: { 'طالب': 'תלמיד/ה', 'ولي أمر': 'הורה', 'غير ذلك': 'אחר' }, grades: { 'عاشر': 'י׳', 'حادي عشر': 'י״א', 'ثاني عشر': 'י״ב' }
+    },
+    en: {
+      fab: "Open chat with Mr. Saleh's assistant", win: "Mr. Saleh's automatic assistant", title: "Mr. Saleh's assistant",
+      sub: 'Automatic help for general questions · subject questions go to the teacher', close: 'Close', input: 'Type your reply', send: 'Send',
+      inq: 'Inquiries', contact: 'I want to contact the teacher',
+      vName: 'Type a name of 2 to 60 characters.', vQ: 'Please write your question in a few more words.', vQlong: 'The question is too long (max 1000 characters).',
+      vAge: 'Type your age in digits (e.g. 16) or press "Skip".', vPhone: 'Type a valid phone number, e.g. 05XXXXXXXX.',
+      hello: "Hi, I'm Mr. Saleh's automatic assistant 👋 What's your name?", phName: 'Your name', who: 'Tell me who you are', grade: 'Which grade are you in?',
+      age: 'How old are you? (you can skip)', skip: 'Skip', phAge: 'Age in digits',
+      privacy: "Your details are used only to reply to you. If you are under 18, ask a parent's permission or write their number.", phone: "What's your phone number?",
+      open: 'Open the lesson', helped: 'Did this help?', yesHelped: 'Yes, it helped', no: 'No', ask: "What's your question?", phQ: 'Type your question',
+      sci: 'This is a subject question, and Mr. Saleh answers subject questions himself. I will forward your question to him.',
+      mean: 'Did you mean one of these questions?', none: 'None of these', fwd: 'I will forward your question to Mr. Saleh.',
+      kName: 'Name', kRole: 'Role', kGrade: 'Grade', kAge: 'Age', kPhone: 'Phone', kQ: 'Question', noAge: 'Not given', kRoleGrade: 'Role and grade',
+      editWhat: 'What would you like to change?', reName: 'Type your name again:', reQ: 'Type your question again:', summary: 'Here is a summary of your request:', edit: 'Edit',
+      sending: 'Sending…', ok: 'Your question was received ✔ Mr. Saleh will contact you soon.', okId: 'Inquiry number: ',
+      notConf: 'Sending is not enabled on the site yet. Your answers are kept in this window.', fail: 'Sending failed. Check your internet. Your answers are kept.', retry: 'Try again',
+      glad: 'Glad I could help! Do you have another question?', yesMore: 'Yes, another question', noThanks: 'No, thanks', yes: 'Yes', more: 'Do you have another question?',
+      bye1: n => 'Good luck, ' + n + '! If you need the teacher, press "I want to contact the teacher".', bye2: n => 'Good luck, ' + n + '!',
+      direct: 'What is your question or message for Mr. Saleh?',
+      roles: { 'طالب': 'Student', 'ولي أمر': 'Parent', 'غير ذلك': 'Other' }, grades: { 'عاشر': 'Grade 10', 'حادي عشر': 'Grade 11', 'ثاني عشر': 'Grade 12' }
+    }
+  };
+  // لغة الموقع: من وسم html (يغيّره زر اللغة في الموقع)، ثم من الإعداد المحفوظ
+  const siteLang = () => {
+    const l = (document.documentElement.lang || '').slice(0, 2);
+    if (TX[l]) return l;
+    try { const v = JSON.parse(localStorage.getItem('bousla-lang')); if (TX[v]) return v; } catch {}
+    return 'ar';
+  };
+  let LANG = siteLang();
+  const t = (k, ...a) => { const v = TX[LANG][k] ?? TX.ar[k]; return typeof v === 'function' ? v(...a) : v; };
+  const roleL = v => (TX[LANG].roles[v] || v), gradeL = v => (TX[LANG].grades[v] || v);
+
+  /* ------------------------------------------------------------------
      6) بناء الواجهة
      ------------------------------------------------------------------ */
   const style = el('style'); style.textContent = CSS; document.head.appendChild(style);
 
   const fab = el('button', 'ba-fab');
-  fab.type = 'button'; fab.setAttribute('aria-label', 'افتح محادثة مساعد الأستاذ صالح'); fab.setAttribute('aria-expanded', 'false');
+  fab.type = 'button'; fab.setAttribute('aria-label', t('fab')); fab.setAttribute('aria-expanded', 'false');
   const fabImg = el('img'); fabImg.src = AGENT_IMAGE; fabImg.alt = ''; fab.appendChild(fabImg);
 
-  const win = el('section', 'ba-win'); win.hidden = true; win.dir = 'rtl'; win.lang = 'ar';
-  win.setAttribute('role', 'dialog'); win.setAttribute('aria-label', 'مساعد الأستاذ صالح الآلي');
+  let inqLink = null;
+  const win = el('section', 'ba-win'); win.hidden = true; win.dir = LANG === 'en' ? 'ltr' : 'rtl'; win.lang = LANG;
+  win.setAttribute('role', 'dialog'); win.setAttribute('aria-label', t('win'));
   const head = el('div', 'ba-head');
   const headImg = el('img'); headImg.src = AGENT_IMAGE; headImg.alt = '';
-  const ttl = el('div'); ttl.append(el('b', '', 'مساعد الأستاذ صالح'), el('small', '', 'مساعد آلي للأسئلة العامة · الأسئلة العلمية تُحوَّل للأستاذ'));
-  const xBtn = el('button', 'ba-x', '×'); xBtn.type = 'button'; xBtn.setAttribute('aria-label', 'إغلاق');
+  const ttl = el('div'); const ttlB = el('b', '', t('title')), ttlS = el('small', '', t('sub')); ttl.append(ttlB, ttlS);
+  const xBtn = el('button', 'ba-x', '×'); xBtn.type = 'button'; xBtn.setAttribute('aria-label', t('close'));
   head.append(headImg, ttl, xBtn);
-  const contactBtn = el('button', 'ba-contact', 'أريد التواصل مع الأستاذ'); contactBtn.type = 'button'; // زر دائم
+  const contactBtn = el('button', 'ba-contact', t('contact')); contactBtn.type = 'button'; // زر دائم
   const log = el('div', 'ba-log'); log.setAttribute('role', 'log'); log.setAttribute('aria-live', 'polite');
   const form = el('form', 'ba-in'); form.noValidate = true;
-  const inp = el('input'); inp.type = 'text'; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'اكتب ردّك'); inp.disabled = true;
+  const inp = el('input'); inp.type = 'text'; inp.autocomplete = 'off'; inp.setAttribute('aria-label', t('input')); inp.disabled = true;
   const hp = el('input', 'ba-hp'); hp.type = 'text'; hp.name = 'website'; hp.tabIndex = -1; hp.autocomplete = 'off'; hp.setAttribute('aria-hidden', 'true'); // حقل مخفي ضد الرسائل المزعجة
-  const send = el('button', 'ba-send', 'إرسال'); send.type = 'submit'; send.disabled = true;
+  const send = el('button', 'ba-send', t('send')); send.type = 'submit'; send.disabled = true;
   form.append(inp, hp, send);
   win.append(head, contactBtn, log, form);
   document.body.append(fab, win);
@@ -226,11 +308,24 @@
       const me = window.BOUSLA && window.BOUSLA.me;
       if (me && me.is_admin) {
         clearInterval(t);
-        const a = el('a', 'ba-inq', 'الاستفسارات'); a.href = PANEL_URL; a.target = '_blank'; a.rel = 'noopener';
+        const a = el('a', 'ba-inq', t('inq')); inqLink = a; a.href = PANEL_URL; a.target = '_blank'; a.rel = 'noopener';
         document.body.appendChild(a);
       } else if (me || ++tries > 60) clearInterval(t);
     }, 500);
   }
+
+  // تبديل لغة الوكيل فورًا عند تغيير لغة الموقع: تُعاد المحادثة باللغة الجديدة (الاسم والدور يبقيان محفوظين)
+  const applyLang = () => {
+    const l = siteLang(); if (l === LANG) return; LANG = l;
+    win.dir = l === 'en' ? 'ltr' : 'rtl'; win.lang = l;
+    fab.setAttribute('aria-label', t('fab')); win.setAttribute('aria-label', t('win'));
+    ttlB.textContent = t('title'); ttlS.textContent = t('sub'); xBtn.setAttribute('aria-label', t('close'));
+    contactBtn.textContent = t('contact'); inp.setAttribute('aria-label', t('input')); send.textContent = t('send');
+    if (inqLink) inqLink.textContent = t('inq');
+    if (started) { log.textContent = ''; run(mainFlow); }
+  };
+  new MutationObserver(applyLang).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  window.addEventListener('storage', e => { if (e.key === 'bousla-lang') applyLang(); });
 
   /* ------------------------------------------------------------------
      7) عرض الرسائل والأزرار
@@ -267,7 +362,7 @@
   let waitText = null;
   const ask = (placeholder, validate, type = 'text') => new Promise(res => {
     inp.type = type === 'tel' ? 'tel' : 'text'; inp.inputMode = type === 'tel' ? 'tel' : (type === 'num' ? 'numeric' : 'text');
-    inp.dir = type === 'tel' || type === 'num' ? 'ltr' : 'rtl';
+    inp.dir = type === 'tel' || type === 'num' ? 'ltr' : 'auto';
     inp.placeholder = placeholder; inp.disabled = false; send.disabled = false; inp.value = ''; inp.focus({ preventScroll: true });
     waitText = { res, validate };
   });
@@ -286,84 +381,85 @@
   /* ------------------------------------------------------------------
      8) التحقق من المدخلات (يتكرر في الخادم أيضًا)
      ------------------------------------------------------------------ */
-  const vName = v => (v.length < 2 || v.length > 60) ? 'اكتب اسمًا من 2 إلى 60 حرفًا.' : '';
-  const vQ = v => (v.length < 3) ? 'اكتب سؤالك بكلمات أكثر قليلًا.' : (v.length > 1000 ? 'السؤال طويل جدًا (الحد 1000 حرف).' : '');
-  const vAge = v => /^\d{1,2}$/.test(v) && +v >= 5 && +v <= 99 ? '' : 'اكتب العمر بالأرقام (مثل 16) أو اضغط «تخطي».';
+  const vName = v => (v.length < 2 || v.length > 60) ? t('vName') : '';
+  const vQ = v => (v.length < 3) ? t('vQ') : (v.length > 1000 ? t('vQlong') : '');
+  const vAge = v => /^\d{1,2}$/.test(v) && +v >= 5 && +v <= 99 ? '' : t('vAge');
   // الهاتف: رقم إسرائيلي محلي يبدأ بـ 0 (9 أو 10 أرقام) أو بصيغة +972
   const cleanPhone = v => { let d = v.replace(/[\s\-().]/g, ''); if (/^\+?972/.test(d)) d = '0' + d.replace(/^\+?972/, ''); return d; };
-  const vPhone = v => /^0\d{8,9}$/.test(cleanPhone(v)) ? '' : 'اكتب رقم هاتف صحيحًا، مثل 05XXXXXXXX.';
+  const vPhone = v => /^0\d{8,9}$/.test(cleanPhone(v)) ? '' : t('vPhone');
 
   /* ------------------------------------------------------------------
      9) سير المحادثة (سؤال واحد في كل مرة)
      ------------------------------------------------------------------ */
-  const ROLES = [{ label: 'طالب', value: 'طالب' }, { label: 'ولي أمر', value: 'ولي أمر' }, { label: 'غير ذلك', value: 'غير ذلك' }];
-  const GRADES = [{ label: 'عاشر', value: 'عاشر' }, { label: 'حادي عشر', value: 'حادي عشر' }, { label: 'ثاني عشر', value: 'ثاني عشر' }];
+  // القيم المحفوظة في الجدول عربية دائمًا (يتحقق منها الخادم)، والنص الظاهر بلغة الموقع
+  const ROLES = () => ['طالب', 'ولي أمر', 'غير ذلك'].map(v => ({ label: roleL(v), value: v }));
+  const GRADES = () => ['عاشر', 'حادي عشر', 'ثاني عشر'].map(v => ({ label: gradeL(v), value: v }));
   const S = { name: '', role: '', grade: '', age: '', phone: '', question: '' }; // الإجابات محفوظة هنا حتى بعد فشل الإرسال
   let openedAt = 0, flowId = 0, started = false;
 
-  const askName = async () => { await bot('مرحبًا، أنا مساعد الأستاذ صالح الآلي 👋 ما اسمك؟'); S.name = await ask('اكتب اسمك', vName); };
+  const askName = async () => { await bot(t('hello')); S.name = await ask(t('phName'), vName); };
   const askRole = async () => {
-    await bot('عرّفني بنفسك'); S.role = await choose(ROLES); S.grade = '';
-    if (S.role === 'طالب') { await bot('في أي صف أنت؟'); S.grade = await choose(GRADES); }
+    await bot(t('who')); S.role = await choose(ROLES()); S.grade = '';
+    if (S.role === 'طالب') { await bot(t('grade')); S.grade = await choose(GRADES()); }
   };
   const askAge = async () => {
-    await bot('كم عمرك؟ (يمكنك التخطي)');
-    const skipP = choose([{ label: 'تخطي', value: '' }]); const box = activeBtns;
-    const typed = ask('العمر بالأرقام', vAge, 'num');
+    await bot(t('age'));
+    const skipP = choose([{ label: t('skip'), value: '' }]); const box = activeBtns;
+    const typed = ask(t('phAge'), vAge, 'num');
     const v = await Promise.race([skipP, typed]);
     if (v === '') { waitText = null; inp.disabled = true; send.disabled = true; S.age = ''; }
     else { if (box) box.querySelectorAll('button').forEach(x => x.disabled = true); activeBtns = null; S.age = v; }
   };
   const askPhone = async () => {
-    await bot('تُستخدم بياناتك للرد عليك فقط. إن كان عمرك أقل من 18، فاستأذن ولي أمرك أو اكتب رقمه.');
-    await bot('ما رقم هاتفك؟');
+    await bot(t('privacy'));
+    await bot(t('phone'));
     S.phone = cleanPhone(await ask('05XXXXXXXX', vPhone, 'tel'));
   };
 
   // عرض إجابة من البنك ثم "هل أفادتك؟"
   const showAnswer = async e => {
     let node = null;
-    if (e.l) { node = el('div'); const a = el('a', '', 'افتح الدرس'); a.href = e.l; a.target = '_blank'; a.rel = 'noopener'; node.appendChild(a); }
+    if (e.l) { node = el('div'); const a = el('a', '', t('open')); a.href = e.l; a.target = '_blank'; a.rel = 'noopener'; node.appendChild(a); }
     await bot(e.a, { node });
-    await bot('هل أفادتك؟');
-    return choose([{ label: 'نعم، أفادتني', value: true, main: true }, { label: 'لا', value: false }]);
+    await bot(t('helped'));
+    return choose([{ label: t('yesHelped'), value: true, main: true }, { label: t('no'), value: false }]);
   };
 
   // البحث عن إجابة: يعيد true إن أفادت الإجابة، false إن يجب التحويل للأستاذ
   const answerFlow = async () => {
-    await bot('ما سؤالك؟');
-    S.question = await ask('اكتب سؤالك', vQ);
+    await bot(t('ask'));
+    S.question = await ask(t('phQ'), vQ);
     if (isScience(S.question)) {                                                        // سؤال علمي: لا نجيب
-      await bot('هذا سؤال علمي، والأستاذ صالح هو من يجيب عن الأسئلة العلمية بنفسه. سأحوّل سؤالك إليه.');
+      await bot(t('sci'));
       return false;
     }
     await loadBank();
     const hits = search(S.question);
     if (hits.strong) return showAnswer(hits[0].e);           // تطابق قوي
     if (hits.length) {                                                                 // تطابق متوسط: أقرب 3 أسئلة
-      await bot('هل تقصد أحد هذه الأسئلة؟');
-      const pick = await choose(hits.slice(0, 3).map((h, i) => ({ label: h.e.q, value: i })).concat({ label: 'لا شيء منها', value: -1 }));
+      await bot(t('mean'));
+      const pick = await choose(hits.slice(0, 3).map((h, i) => ({ label: h.e.q, value: i })).concat({ label: t('none'), value: -1 }));
       if (pick >= 0) return showAnswer(hits[pick].e);
     }
-    await bot('سأحوّل سؤالك إلى الأستاذ صالح.');                                    // لا تطابق
+    await bot(t('fwd'));                                    // لا تطابق
     return false;
   };
 
   // الملخص مع "إرسال" و"تعديل"
   const summary = () => {
     const dl = el('dl', 'ba-sum');
-    const rows = [['الاسم', S.name], ['الصفة', S.role], ['الصف', S.grade], ['العمر', S.age || 'لم يُذكر'], ['الهاتف', S.phone], ['السؤال', S.question]];
-    rows.forEach(([k, v]) => { if (k === 'الصف' && !v) return; const dd = el('dd', '', v); if (k === 'الهاتف') dd.dir = 'ltr'; dl.append(el('dt', '', k + ':'), dd); });
+    const rows = [['kName', S.name], ['kRole', roleL(S.role)], ['kGrade', S.grade && gradeL(S.grade)], ['kAge', S.age || t('noAge')], ['kPhone', S.phone], ['kQ', S.question]];
+    rows.forEach(([k, v]) => { if (k === 'kGrade' && !v) return; const dd = el('dd', '', v); if (k === 'kPhone') dd.dir = 'ltr'; dl.append(el('dt', '', t(k) + ':'), dd); });
     return dl;
   };
   const editField = async () => {
-    await bot('ماذا تريد أن تعدّل؟');
-    const f = await choose([{ label: 'الاسم', value: 'name' }, { label: 'الصفة والصف', value: 'role' }, { label: 'العمر', value: 'age' }, { label: 'الهاتف', value: 'phone' }, { label: 'السؤال', value: 'question' }]);
-    if (f === 'name') { await bot('اكتب اسمك من جديد:'); S.name = await ask('اكتب اسمك', vName); }
+    await bot(t('editWhat'));
+    const f = await choose([{ label: t('kName'), value: 'name' }, { label: t('kRoleGrade'), value: 'role' }, { label: t('kAge'), value: 'age' }, { label: t('kPhone'), value: 'phone' }, { label: t('kQ'), value: 'question' }]);
+    if (f === 'name') { await bot(t('reName')); S.name = await ask(t('phName'), vName); }
     if (f === 'role') await askRole();
     if (f === 'age') await askAge();
     if (f === 'phone') await askPhone();
-    if (f === 'question') { await bot('اكتب سؤالك من جديد:'); S.question = await ask('اكتب سؤالك', vQ); }
+    if (f === 'question') { await bot(t('reQ')); S.question = await ask(t('phQ'), vQ); }
   };
 
   // إرسال الاستفسار: نجاح فقط بعد تأكيد الحفظ من الخادم ({ok:true})
@@ -384,21 +480,21 @@
     await askAge();
     await askPhone();
     for (;;) {
-      await bot('هذا ملخص طلبك:', { node: summary() });
-      const act = await choose([{ label: 'إرسال', value: 'send', main: true }, { label: 'تعديل', value: 'edit' }]);
+      await bot(t('summary'), { node: summary() });
+      const act = await choose([{ label: t('send'), value: 'send', main: true }, { label: t('edit'), value: 'edit' }]);
       if (act === 'edit') { await editField(); continue; }
       for (;;) {
-        const wait = await bot('جارٍ الإرسال…');
+        const wait = await bot(t('sending'));
         try {
           const j = await submit();
           wait.parentElement.remove();
-          await bot('تم استلام سؤالك بنجاح ✔ سيتواصل معك الأستاذ صالح قريبًا.' + (j.id ? '\nرقم الاستفسار: ' + j.id : ''), { cls: 'ba-ok' });
+          await bot(t('ok') + (j.id ? '\n' + t('okId') + j.id : ''), { cls: 'ba-ok' });
           S.question = '';
           return;
         } catch (er) {
           wait.parentElement.remove();
-          await bot(er && er.message === 'not-configured' ? 'الإرسال غير مفعّل بعد في الموقع. إجاباتك محفوظة في هذه النافذة.' : 'لم يتم الإرسال. تحقّق من الإنترنت. إجاباتك محفوظة.', { cls: 'ba-err' });
-          const again = await choose([{ label: 'إعادة المحاولة', value: 'retry', main: true }, { label: 'تعديل', value: 'edit' }]);
+          await bot(er && er.message === 'not-configured' ? t('notConf') : t('fail'), { cls: 'ba-err' });
+          const again = await choose([{ label: t('retry'), value: 'retry', main: true }, { label: t('edit'), value: 'edit' }]);
           if (again === 'edit') { await editField(); break; }
         }
       }
@@ -413,15 +509,15 @@
       if (id !== flowId) return;
       const helped = await answerFlow();
       if (helped) {
-        await bot('سعيد أنني ساعدتك! هل لديك سؤال آخر؟');
-        const more = await choose([{ label: 'نعم، سؤال آخر', value: true, main: true }, { label: 'لا، شكرًا', value: false }]);
-        if (!more) { await bot('بالتوفيق يا ' + S.name + '! إن احتجت الأستاذ اضغط «أريد التواصل مع الأستاذ».'); return; }
+        await bot(t('glad'));
+        const more = await choose([{ label: t('yesMore'), value: true, main: true }, { label: t('noThanks'), value: false }]);
+        if (!more) { await bot(t('bye1', S.name)); return; }
         continue;
       }
       await contactFlow();
-      await bot('هل لديك سؤال آخر؟');
-      const more = await choose([{ label: 'نعم', value: true, main: true }, { label: 'لا، شكرًا', value: false }]);
-      if (!more) { await bot('بالتوفيق يا ' + S.name + '!'); return; }
+      await bot(t('more'));
+      const more = await choose([{ label: t('yes'), value: true, main: true }, { label: t('noThanks'), value: false }]);
+      if (!more) { await bot(t('bye2', S.name)); return; }
     }
   };
 
@@ -430,8 +526,8 @@
     if (!S.name) await askName();
     if (!S.role) await askRole();
     if (id !== flowId) return;
-    await bot('ما سؤالك أو رسالتك للأستاذ صالح؟');
-    S.question = await ask('اكتب سؤالك', vQ);
+    await bot(t('direct'));
+    S.question = await ask(t('phQ'), vQ);
     await contactFlow();
   };
 
@@ -449,5 +545,5 @@
   fab.addEventListener('click', () => (win.hidden ? open() : close()));
   xBtn.addEventListener('click', close);
   win.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  contactBtn.addEventListener('click', () => { if (!started) { started = true; openedAt = Date.now(); loadBank(); } me('أريد التواصل مع الأستاذ'); run(directContact); });
+  contactBtn.addEventListener('click', () => { if (!started) { started = true; openedAt = Date.now(); loadBank(); } me(t('contact')); run(directContact); });
 })();
