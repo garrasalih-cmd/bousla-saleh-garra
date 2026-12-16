@@ -89,11 +89,14 @@
 .ba-typing i:nth-child(2){animation-delay:.15s}.ba-typing i:nth-child(3){animation-delay:.3s}
 @keyframes ba-b{0%,80%,100%{opacity:.3}40%{opacity:1}}
 .ba-win :focus-visible,.ba-fab:focus-visible{outline:3px solid #ff7a1a;outline-offset:2px}
+.ba-inq{position:fixed;bottom:92px;left:18px;z-index:9989;display:inline-flex;align-items:center;min-height:38px;padding:4px 14px;border-radius:99px;background:#0b2341;color:#fff;border:2px solid #ff7a1a;font:700 14px/1.2 "Cairo",system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 18px rgb(0 0 0 / .3)}
+.ba-inq:hover{background:#123663}
 .ba-teacher{font-size:12px;color:#4b5e78;text-decoration:underline;text-underline-offset:3px}
 .ba-teacher:hover{color:#c25200}
 @media (max-width:520px){
   .ba-win{left:0;right:0;bottom:0;width:100vw;height:100%;max-height:100dvh;border-radius:0}
   .ba-fab{bottom:14px;left:14px;width:58px;height:58px}
+  .ba-inq{bottom:82px;left:14px}
   body{padding-bottom:88px}
 }
 @media (prefers-reduced-motion:reduce){.ba-fab,.ba-log{transition:none;scroll-behavior:auto}.ba-typing i{animation:none}}
@@ -206,6 +209,20 @@
   // رابط "دخول الأستاذ" الصغير أسفل الموقع (موجود في index.html بالمعرّف ba-teacher)
   const tLink = document.getElementById('ba-teacher');
   if (tLink) { if (configured(PANEL_URL)) tLink.href = PANEL_URL; else tLink.hidden = true; }
+
+  // داخل الموقع المحمي: زر «الاستفسارات» يظهر للأستاذ (المدير) فقط ويفتح اللوحة.
+  // اللوحة نفسها محمية بحساب Google، فالزر مجرد اختصار.
+  if (configured(PANEL_URL) && /\/c\//.test(location.pathname)) {
+    let tries = 0;
+    const t = setInterval(() => {
+      const me = window.BOUSLA && window.BOUSLA.me;
+      if (me && me.is_admin) {
+        clearInterval(t);
+        const a = el('a', 'ba-inq', 'الاستفسارات'); a.href = PANEL_URL; a.target = '_blank'; a.rel = 'noopener';
+        document.body.appendChild(a);
+      } else if (me || ++tries > 60) clearInterval(t);
+    }, 500);
+  }
 
   /* ------------------------------------------------------------------
      7) عرض الرسائل والأزرار
