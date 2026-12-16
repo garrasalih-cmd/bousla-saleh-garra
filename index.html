@@ -75,7 +75,7 @@ input[dir=ltr]{text-align:left}
   </form>
 
   <div class="foot">
-    <span>© <span id="yr"></span> · <span data-t="name">صالح غرّة</span></span>
+    <span>© <span id="yr"></span> · <span data-t="name">صالح غرّة</span> · <a id="ba-teacher" class="ba-teacher" target="_blank" rel="noopener" data-t="tlink">دخول الأستاذ</a></span>
     <div class="langs" role="group" aria-label="Language">
       <button type="button" data-l="ar" lang="ar">ع</button><button type="button" data-l="he" lang="he">עב</button><button type="button" data-l="en" lang="en">EN</button>
     </div>
@@ -84,12 +84,13 @@ input[dir=ltr]{text-align:left}
 
 <script src="vendor/supabase.js"></script>
 <script src="auth.js"></script>
+<script src="agent.js" defer></script>
 <script>
 {
 const T = {
-  ar:{brand:'بوصلة',name:'صالح غرّة',h:'تسجيل الدخول',sub:'الموقع مخصّص لطلاب المعلّم صالح غرّة. اطلب اسم المستخدم وكلمة السر من المعلّم.',user:'اسم المستخدم',pw:'كلمة السر',go:'دخول',wait:'جارٍ الدخول…',bad:'اسم المستخدم أو كلمة السر غير صحيحة.',denied:'هذا الحساب غير مسموح له بالدخول. تواصل مع المعلّم.',net:'تعذّر الاتصال. تحقّق من الإنترنت وحاول مرة أخرى.',nosw:'المتصفح لا يدعم هذا الموقع. جرّب Chrome أو Safari حديثاً.',sh:'إعداد حساب المعلّم (مرة واحدة)',ssub:'اختر كلمة سر لحساب المعلّم garra. ستستخدمها للدخول ولإضافة الطلاب.',pw2:'أعد كتابة كلمة السر',sgo:'إنشاء الحساب',short:'كلمة السر قصيرة: 8 أحرف على الأقل.',diff:'كلمتا السر غير متطابقتين.',already:'حساب المعلّم موجود مسبقاً. سجّل الدخول.',made:'تم إنشاء الحساب. جارٍ الدخول…'},
-  he:{brand:'מצפן',name:'סאלח גרה',h:'כניסה',sub:'האתר מיועד לתלמידים של המורה סאלח גרה. בקשו שם משתמש וסיסמה מהמורה.',user:'שם משתמש',pw:'סיסמה',go:'כניסה',wait:'מתחבר…',bad:'שם משתמש או סיסמה שגויים.',denied:'לחשבון זה אין הרשאת כניסה. פנו למורה.',net:'אין חיבור. בדקו את האינטרנט ונסו שוב.',nosw:'הדפדפן אינו תומך באתר. נסו Chrome או Safari עדכני.',sh:'הגדרת חשבון המורה (פעם אחת)',ssub:'בחרו סיסמה לחשבון המורה garra.',pw2:'הקלידו שוב את הסיסמה',sgo:'יצירת החשבון',short:'סיסמה קצרה: 8 תווים לפחות.',diff:'הסיסמאות אינן תואמות.',already:'חשבון המורה כבר קיים. היכנסו.',made:'החשבון נוצר. מתחבר…'},
-  en:{brand:'Compass',name:'Saleh Garra',h:'Sign in',sub:"This site is for Saleh Garra's students. Ask your teacher for a username and password.",user:'Username',pw:'Password',go:'Sign in',wait:'Signing in…',bad:'Wrong username or password.',denied:'This account is not allowed to sign in. Contact the teacher.',net:'Could not connect. Check the internet and try again.',nosw:'This browser is not supported. Try a recent Chrome or Safari.',sh:'Set up the teacher account (once)',ssub:'Choose a password for the teacher account garra.',pw2:'Repeat the password',sgo:'Create account',short:'Password too short: at least 8 characters.',diff:'The passwords do not match.',already:'The teacher account already exists. Sign in.',made:'Account created. Signing in…'}
+  ar:{brand:'بوصلة',name:'صالح غرّة',h:'تسجيل الدخول',sub:'الموقع مخصّص لطلاب المعلّم صالح غرّة. اطلب اسم المستخدم وكلمة السر من المعلّم.',user:'اسم المستخدم',pw:'كلمة السر',go:'دخول',wait:'جارٍ الدخول…',bad:'اسم المستخدم أو كلمة السر غير صحيحة.',denied:'هذا الحساب غير مسموح له بالدخول. تواصل مع المعلّم.',net:'تعذّر الاتصال. تحقّق من الإنترنت وحاول مرة أخرى.',nosw:'المتصفح لا يدعم هذا الموقع. جرّب Chrome أو Safari حديثاً.',sh:'إعداد حساب المعلّم (مرة واحدة)',ssub:'اختر كلمة سر لحساب المعلّم garra. ستستخدمها للدخول ولإضافة الطلاب.',pw2:'أعد كتابة كلمة السر',sgo:'إنشاء الحساب',short:'كلمة السر قصيرة: 8 أحرف على الأقل.',diff:'كلمتا السر غير متطابقتين.',already:'حساب المعلّم موجود مسبقاً. سجّل الدخول.',made:'تم إنشاء الحساب. جارٍ الدخول…',tlink:'دخول الأستاذ'},
+  he:{brand:'מצפן',name:'סאלח גרה',h:'כניסה',sub:'האתר מיועד לתלמידים של המורה סאלח גרה. בקשו שם משתמש וסיסמה מהמורה.',user:'שם משתמש',pw:'סיסמה',go:'כניסה',wait:'מתחבר…',bad:'שם משתמש או סיסמה שגויים.',denied:'לחשבון זה אין הרשאת כניסה. פנו למורה.',net:'אין חיבור. בדקו את האינטרנט ונסו שוב.',nosw:'הדפדפן אינו תומך באתר. נסו Chrome או Safari עדכני.',sh:'הגדרת חשבון המורה (פעם אחת)',ssub:'בחרו סיסמה לחשבון המורה garra.',pw2:'הקלידו שוב את הסיסמה',sgo:'יצירת החשבון',short:'סיסמה קצרה: 8 תווים לפחות.',diff:'הסיסמאות אינן תואמות.',already:'חשבון המורה כבר קיים. היכנסו.',made:'החשבון נוצר. מתחבר…',tlink:'כניסת המורה'},
+  en:{brand:'Compass',name:'Saleh Garra',h:'Sign in',sub:"This site is for Saleh Garra's students. Ask your teacher for a username and password.",user:'Username',pw:'Password',go:'Sign in',wait:'Signing in…',bad:'Wrong username or password.',denied:'This account is not allowed to sign in. Contact the teacher.',net:'Could not connect. Check the internet and try again.',nosw:'This browser is not supported. Try a recent Chrome or Safari.',sh:'Set up the teacher account (once)',ssub:'Choose a password for the teacher account garra.',pw2:'Repeat the password',sgo:'Create account',short:'Password too short: at least 8 characters.',diff:'The passwords do not match.',already:'The teacher account already exists. Sign in.',made:'Account created. Signing in…',tlink:'Teacher login'}
 };
 const $ = id => document.getElementById(id);
 const st = { get(k,d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v ?? d; }catch{ return d; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} } };
@@ -108,7 +109,7 @@ apply();
 const A = window.bouslaAuth, qs = new URLSearchParams(location.search);
 const say = (el, k, ok) => { $(el).textContent = k ? t(k) : ''; $(el).className = 'msg' + (k ? (ok ? ' ok' : ' err') : ''); };
 // بعد الدخول: الانتقال إلى الموقع المحمي (يقدّمه الـ Service Worker من c/)
-const next = () => { const n = qs.get('next') || ''; location.replace(A.base + (/^c\/[\w\-./%]*$/.test(n) ? n : 'c/app.html')); };
+const next = () => { const n = qs.get('next') || ''; const h = /^#lesson-[\w-]+$/.test(location.hash) ? location.hash : ''; location.replace(A.base + (/^c\/[\w\-./%]*$/.test(n) ? n : 'c/app.html') + h); }; // h: رابط درس مباشر (من وكيل المحادثة)
 const swOk = 'serviceWorker' in navigator && isSecureContext;
 if (swOk) navigator.serviceWorker.register('sw.js').catch(() => {});
 else { say('msg', 'nosw'); $('login').querySelector('.btn').disabled = true; }
