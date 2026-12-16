@@ -2,7 +2,7 @@
 // 1) يحفظ صفحة الدخول والأيقونات (تعمل بدون إنترنت).
 // 2) كل ما تحت c/ هو المحتوى المحمي: يُجلب من مخزن Supabase الخاص برمز دخول المستخدم،
 //    فلا يصل أحد إلى الدروس أو الصور بدون تسجيل الدخول.
-const CACHE = 'bousla-v18';
+const CACHE = 'bousla-v19';
 const FILES = ['./', './index.html', './auth.js', './agent.js', './vendor/supabase.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/logo.svg'];
 const STORE = 'https://vnebomzdqmynxoetlait.supabase.co/storage/v1/object/authenticated/site/';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZuZWJvbXpkcW15bnhvZXRsYWl0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NjM5MjksImV4cCI6MjExMjQzOTkyOX0.-bucMIvhhznFEKZAHQ3_oSQXy99muElOkP5pvC3LZJg';

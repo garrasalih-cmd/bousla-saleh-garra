@@ -45,6 +45,8 @@ input[dir=ltr]{text-align:left}
 .langs button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
 :focus-visible{outline:3px solid var(--or);outline-offset:2px}
 [hidden]{display:none!important}
+/* أثناء التحقق من جلسة سابقة: لا نُظهر نموذج الدخول (يمنع ظهوره لحظة ثم اختفاءه) */
+html.chk .card,html.chk .ba-fab{visibility:hidden}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -116,10 +118,14 @@ else { say('msg', 'nosw'); $('login').querySelector('.btn').disabled = true; }
 if (qs.has('denied')) say('msg', 'denied');
 if (qs.has('setup')) { $('login').hidden = true; $('setup').hidden = false; }
 
-// جلسة سابقة صالحة؟ ندخل مباشرة
+// جلسة سابقة صالحة؟ ندخل مباشرة (ونُخفي النموذج أثناء التحقق، بحد أقصى 4 ثوانٍ)
 (async () => {
   if (!swOk || qs.has('setup') || qs.has('denied')) return;
-  try { const { data: { session } } = await A.sb.auth.getSession(); if (session) { await A.swTok(session); next(); } } catch {}
+  const root = document.documentElement; root.classList.add('chk');
+  const show = () => root.classList.remove('chk');
+  const tm = setTimeout(show, 4000);
+  try { const { data: { session } } = await A.sb.auth.getSession(); if (session) { await A.swTok(session); next(); return; } } catch {}
+  clearTimeout(tm); show();
 })();
 
 const enter = async (user, pw) => {
