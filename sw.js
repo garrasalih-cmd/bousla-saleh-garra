@@ -2,7 +2,7 @@
 // 1) يحفظ صفحة الدخول والأيقونات (تعمل بدون إنترنت).
 // 2) كل ما تحت c/ هو المحتوى المحمي: يُجلب من مخزن Supabase الخاص برمز دخول المستخدم،
 //    فلا يصل أحد إلى الدروس أو الصور بدون تسجيل الدخول.
-const CACHE = 'bousla-v21';
+const CACHE = 'bousla-v22';
 const FILES = ['./', './index.html', './auth.js', './agent.js', './vendor/supabase.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/logo.svg'];
 const STORE = 'https://vnebomzdqmynxoetlait.supabase.co/storage/v1/object/authenticated/site/';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZuZWJvbXpkcW15bnhvZXRsYWl0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NjM5MjksImV4cCI6MjExMjQzOTkyOX0.-bucMIvhhznFEKZAHQ3_oSQXy99muElOkP5pvC3LZJg';
@@ -17,7 +17,7 @@ const getTok = async () => { if (tok !== undefined) return tok; const r = await 
 const setTok = async t => { tok = t || null; const c = await tokStore(); if (tok) await c.put('/__tok', new Response(tok)); else await c.delete('/__tok'); };
 const expired = t => { try { const p = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return p.exp * 1000 < Date.now() + 5000; } catch { return true; } };
 
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== 'bousla-auth').map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
@@ -50,8 +50,10 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   if (req.url.startsWith(PROT)) { e.respondWith(protectedFetch(req)); return; }
   if (!req.url.startsWith(ROOT)) return; // Supabase والخطوط: مباشرة من الشبكة
-  // الملفات العامة: الشبكة أولاً، والنسخة المحفوظة عند انقطاع الإنترنت
-  e.respondWith(fetch(req).then(res => {
+  // الملفات العامة: الشبكة أولاً، والنسخة المحفوظة عند انقطاع الإنترنت.
+  // no-cache = يسأل الخادم دائمًا هل تغيّر الملف (وليس نسخة المتصفح القديمة لـ10 دقائق)
+  const net = req.mode === 'navigate' ? req : new Request(req, { cache: 'no-cache' });
+  e.respondWith(fetch(net).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return res;
   }).catch(() => caches.match(req).then(r => r || caches.match('./index.html'))));
