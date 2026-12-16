@@ -140,6 +140,14 @@
   // تطابق كلمتين: متساويتان، أو إحداهما بداية للأخرى (4 أحرف على الأقل) مثل متغير/متغيرات
   const same = (a, b) => a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a)));
 
+  // الأسئلة العلمية (شرح مادة، حساب، كود، توصيل…) لا يجيب عنها الوكيل: تُحوَّل للأستاذ مباشرة.
+  // الكلمات مكتوبة بعد التوحيد وحذف "ال" (مثل: مقاومه لا المقاومة).
+  const SCI = ['قانون','اوم','تيار','جهد','فولت','امبير','واط','قدره','طاقه','مقاومه','مقاومات','مكثف','ترانزستور','ديود','دايود','ثنائي','بوابه','بوابات','منطقي','منطقيه','دائره','داره','توالي','توازي','دارات','احسب','معادله','مساله','تمرين','حل','اشرح','فرق','كود','برمج','متغير','مصفوفه','حلقه','داله','شرط','شرطيه','خوارزميه','اوصل','توصيل','اسلاك','محرك','سيرفو','حساس','مستشعر','ليد','led','pwm','arduino','esp32','c#','if','for','while','int','string','pinmode','digitalwrite','analogread','analogwrite','serial','delay','servo','sensor','voltage','current','resistor','ohm','code','binary','loop','array','blink'];
+  const isScience = text => {
+    if (/\d+(\.\d+)?\s*(v|ma|a|w|ω|ohm|kω|k|mf|uf|µf|hz)\b/i.test(text) || /[=+*/^]\s*\d/.test(text)) return true; // أرقام بوحدات أو عمليات حسابية
+    return toks(text).some(t => SCI.some(k => t === k || (k.length >= 4 && t.startsWith(k))));
+  };
+
   let BANK = [];             // [{q, a, l, qt:[], kw:[[...tokens]]}]
   let bankState = 'idle';    // idle | loading | ok | fail
   const prep = r => ({
@@ -193,7 +201,7 @@
   win.setAttribute('role', 'dialog'); win.setAttribute('aria-label', 'مساعد الأستاذ صالح الآلي');
   const head = el('div', 'ba-head');
   const headImg = el('img'); headImg.src = AGENT_IMAGE; headImg.alt = '';
-  const ttl = el('div'); ttl.append(el('b', '', 'مساعد الأستاذ صالح'), el('small', '', 'مساعد آلي · يرد من بنك أجوبة الأستاذ'));
+  const ttl = el('div'); ttl.append(el('b', '', 'مساعد الأستاذ صالح'), el('small', '', 'مساعد آلي للأسئلة العامة · الأسئلة العلمية تُحوَّل للأستاذ'));
   const xBtn = el('button', 'ba-x', '×'); xBtn.type = 'button'; xBtn.setAttribute('aria-label', 'إغلاق');
   head.append(headImg, ttl, xBtn);
   const contactBtn = el('button', 'ba-contact', 'أريد التواصل مع الأستاذ'); contactBtn.type = 'button'; // زر دائم
@@ -325,6 +333,10 @@
   const answerFlow = async () => {
     await bot('ما سؤالك؟');
     S.question = await ask('اكتب سؤالك', vQ);
+    if (isScience(S.question)) {                                                        // سؤال علمي: لا نجيب
+      await bot('هذا سؤال علمي، والأستاذ صالح هو من يجيب عن الأسئلة العلمية بنفسه. سأحوّل سؤالك إليه.');
+      return false;
+    }
     await loadBank();
     const hits = search(S.question);
     if (hits.strong) return showAnswer(hits[0].e);           // تطابق قوي
