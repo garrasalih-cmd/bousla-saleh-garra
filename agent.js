@@ -13,9 +13,9 @@
      1) الإعدادات: الرابطان الوحيدان اللذان تغيّرهما بعد النشر
      ------------------------------------------------------------------ */
   // رابط نشر السكربت العام (Web app URL) وينتهي بـ /exec
-  const SCRIPT_URL = 'PASTE_PUBLIC_SCRIPT_URL_HERE';
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw5VmSJL5UkOwVYV9vhcusaA13sZSqbGe_juEEQqabJ2NC1WX5JYjw3_lMK7eRpqlzXwg/exec';
   // رابط نشر لوحة الاستفسارات (Web app URL) وينتهي بـ /exec — محمي بحسابك في Google
-  const PANEL_URL = 'PASTE_PANEL_URL_HERE';
+  const PANEL_URL = 'https://script.google.com/macros/s/AKfycbyQH83ZW0PSwAOw8CSGLHeW5EsxrI2L-1HrSWVfR3P74DElu9bHGyxVpx61wb6tuNw66A/exec';
 
   // يقبل رابط حساب Gmail العادي ورابط حساب Google Workspace (…/a/macros/<domain>/s/…)
   const configured = u => /^https:\/\/script\.google\.com\/(macros|a\/macros\/[\w.-]+)\/s\/[\w-]+\/exec$/.test(u);
