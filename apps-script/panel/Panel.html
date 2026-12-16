@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* ألوان موقع بوصلة: كحلي + برتقالي + أبيض */
+:root{--navy:#0b2341;--navy2:#123663;--or:#ff7a1a;--or-dk:#c25200;--bg:#f4f7fb;--ln:#dfe6f0;--mut:#4b5e78;--red:#d10f58;--green:#1f7a46;--blue:#1f7ae0}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 "Cairo",system-ui,Tahoma,sans-serif;background:var(--bg);color:var(--navy)}
+header{background:var(--navy);color:#fff;border-bottom:5px solid var(--or);padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px;font-weight:900}
+header small{color:#ffc58a;font-weight:700}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+.btn{min-height:40px;padding:4px 14px;border-radius:12px;border:2px solid var(--or);background:#fff;color:var(--navy);font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#fff4ea}
+.btn.main{background:var(--or);box-shadow:0 3px 0 var(--or-dk)}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn.danger.main{background:var(--red);color:#fff;box-shadow:none}
+.btn.wa{border-color:#1f9d55}
+.btn[disabled]{opacity:.5;cursor:wait}
+#refresh{margin-inline-start:auto}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.count{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:10px 14px;cursor:pointer;text-align:right;font:inherit;color:inherit;border-top:5px solid var(--c)}
+.count b{display:block;font-size:30px;font-weight:900;line-height:1.1}
+.count span{color:var(--mut);font-weight:700}
+.count[aria-pressed=true]{outline:3px solid var(--c)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filters input,.filters select,textarea,.addf input{min-height:42px;border:2px solid #cfd9e6;border-radius:12px;padding:6px 12px;font:inherit;color:var(--navy);background:#fff}
+.filters input{flex:1;min-width:200px}
+textarea{width:100%;min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.card{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:12px 14px;border-inline-start:6px solid var(--c);display:flex;flex-direction:column;gap:6px}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.top h2{margin:0;font-size:18px}
+.badge{font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--c);color:#fff}
+.id{color:var(--mut);font-size:13px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--mut);font-size:14px}
+.meta b{color:var(--navy)}
+.q{background:var(--bg);border-radius:12px;padding:8px 10px;white-space:pre-wrap;word-break:break-word;unicode-bidi:plaintext}
+.note{background:#fff4ea;border-radius:12px;padding:6px 10px;white-space:pre-wrap;word-break:break-word;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.acts select{min-height:40px;border:2px solid var(--or);border-radius:12px;font:inherit;font-weight:700;color:var(--navy);background:#fff;padding:0 8px}
+.box{display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--ln);padding-top:8px}
+.addf label{font-weight:700;font-size:14px}
+.addf input{width:100%}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.msg{font-weight:700;min-height:1.4em}
+.msg.err{color:var(--red)}.msg.ok{color:var(--green)}
+.empty{text-align:center;color:var(--mut);padding:30px}
+[data-s="جديد"]{--c:var(--red)}[data-s="قيد المتابعة"]{--c:var(--or-dk)}[data-s="تم الرد"]{--c:var(--green)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (max-width:600px){.list{grid-template-columns:1fr}.count b{font-size:24px}.wrap{padding:10px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>لوحة الاستفسارات</h1><small>بوصلة · صالح غرّة — لك وحدك</small></div>
+  <button class="btn main" id="refresh" type="button">تحديث</button>
+</header>
+<main class="wrap">
+  <!-- العدادات: الضغط على عدّاد يصفّي حسب حالته -->
+  <div class="counts">
+    <button class="count" type="button" data-s="جديد" aria-pressed="false"><b id="cNew">0</b><span>جديد</span></button>
+    <button class="count" type="button" data-s="قيد المتابعة" aria-pressed="false"><b id="cWork">0</b><span>قيد المتابعة</span></button>
+    <button class="count" type="button" data-s="تم الرد" aria-pressed="false"><b id="cDone">0</b><span>تم الرد</span></button>
+  </div>
+  <!-- البحث والتصفية -->
+  <div class="filters">
+    <input id="q" type="search" placeholder="بحث: اسم، هاتف، سؤال، ملاحظة…" aria-label="بحث">
+    <select id="fs" aria-label="الحالة"><option value="">كل الحالات</option><option>جديد</option><option>قيد المتابعة</option><option>تم الرد</option></select>
+    <select id="fg" aria-label="الصف"><option value="">كل الصفوف</option><option>عاشر</option><option>حادي عشر</option><option>ثاني عشر</option><option value="-">بدون صف</option></select>
+  </div>
+  <div class="msg" id="msg" role="status"></div>
+  <div class="list" id="list"></div>
+</main>
+
+<script>
+/* ملاحظة أمان: كل نصوص الزوار تُعرض بـ textContent فقط، فلا يُنفَّذ أي كود منها. */
+'use strict';
+const STATUSES = ['جديد', 'قيد المتابعة', 'تم الرد'];
+let DATA = [];
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+// استدعاء دالة في الخادم كـ Promise
+const call = (fn, ...args) => new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+const say = (t, cls) => { $('msg').textContent = t || ''; $('msg').className = 'msg' + (cls ? ' ' + cls : ''); };
+
+// تحويل الرقم المحلي إلى دولي لـ WhatsApp: 05XXXXXXXX -> 9725XXXXXXXX
+const waNum = p => { const d = String(p || '').replace(/\D/g, ''); return d.startsWith('0') ? '972' + d.slice(1) : d; };
+const fmtDate = iso => { const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString('en-GB', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+const norm = s => String(s || '').toLowerCase().replace(/[ً-ٰٟـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+
+async function load() {
+  $('refresh').disabled = true; say('جارٍ التحميل…');
+  try { DATA = await call('listInquiries'); say(''); render(); }
+  catch (e) { say('تعذّر التحميل: ' + (e && e.message || e), 'err'); }
+  finally { $('refresh').disabled = false; }
+}
+
+function render() {
+  // العدادات
+  const n = s => DATA.filter(x => x.status === s).length;
+  $('cNew').textContent = n('جديد'); $('cWork').textContent = n('قيد المتابعة'); $('cDone').textContent = n('تم الرد');
+  document.querySelectorAll('.count').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === $('fs').value)));
+  // التصفية
+  const q = norm($('q').value.trim()), fs = $('fs').value, fg = $('fg').value;
+  const rows = DATA.filter(x =>
+    (!fs || x.status === fs) &&
+    (!fg || (fg === '-' ? !x.grade : x.grade === fg)) &&
+    (!q || norm([x.name, x.phone, x.question, x.note, x.role, x.grade, x.id].join(' ')).includes(q)));
+  const list = $('list'); list.textContent = '';
+  if (!rows.length) { list.appendChild(el('div', 'empty', DATA.length ? 'لا نتائج لهذا البحث.' : 'لا توجد استفسارات بعد.')); return; }
+  rows.forEach(x => list.appendChild(card(x)));
+}
+
+function card(x) {
+  const c = el('article', 'card'); c.dataset.s = x.status;
+  const top = el('div', 'top');
+  top.append(el('h2', '', x.name), el('span', 'badge', x.status), el('span', 'id', '#' + x.id));
+  const meta = el('div', 'meta');
+  const m = (k, v, ltr) => { if (!v) return; const s = el('span'); s.append(el('b', '', k + ': ')); const t = el('span', '', v); if (ltr) t.dir = 'ltr'; s.append(t); meta.append(s); };
+  m('الصفة', x.role); m('الصف', x.grade); m('العمر', x.age); m('الهاتف', x.phone, true); m('التاريخ', fmtDate(x.date), true);
+  const q = el('div', 'q', x.question);
+  c.append(top, meta, q);
+  if (x.note) c.append(el('div', 'note', 'ملاحظتي: ' + x.note));
+
+  // الأزرار
+  const acts = el('div', 'acts');
+  const tel = el('a', 'btn', 'اتصال'); tel.href = 'tel:' + String(x.phone).replace(/[^\d+]/g, '');
+  const wa = el('a', 'btn wa', 'WhatsApp'); wa.href = 'https://wa.me/' + waNum(x.phone); wa.target = '_blank'; wa.rel = 'noopener';
+  const st = el('select'); st.setAttribute('aria-label', 'تغيير الحالة');
+  STATUSES.forEach(s => { const o = el('option', '', s); o.value = s; o.selected = s === x.status; st.append(o); });
+  st.addEventListener('change', async () => {
+    st.disabled = true;
+    try { await call('setStatus', x.id, st.value); x.status = st.value; render(); say('تم تغيير الحالة.', 'ok'); }
+    catch (e) { st.value = x.status; st.disabled = false; say('فشل التغيير: ' + (e.message || e), 'err'); }
+  });
+  const noteB = el('button', 'btn', 'ملاحظة'); noteB.type = 'button';
+  const addB = el('button', 'btn', 'أضف إلى بنك الأجوبة'); addB.type = 'button';
+  const delB = el('button', 'btn danger', 'حذف'); delB.type = 'button';
+  acts.append(tel, wa, st, noteB, addB, delB);
+  c.append(acts);
+
+  // صندوق الملاحظة
+  const nb = el('div', 'box'); nb.hidden = true;
+  const ta = el('textarea'); ta.value = x.note || ''; ta.maxLength = 1000; ta.setAttribute('aria-label', 'ملاحظتي');
+  const nSave = el('button', 'btn main', 'حفظ الملاحظة'); nSave.type = 'button';
+  nb.append(ta, nSave);
+  noteB.addEventListener('click', () => { nb.hidden = !nb.hidden; if (!nb.hidden) ta.focus(); });
+  nSave.addEventListener('click', async () => {
+    nSave.disabled = true;
+    try { await call('setNote', x.id, ta.value); x.note = ta.value.trim(); render(); say('تم حفظ الملاحظة.', 'ok'); }
+    catch (e) { nSave.disabled = false; say('فشل الحفظ: ' + (e.message || e), 'err'); }
+  });
+
+  // صندوق "أضف إلى بنك الأجوبة": أنت تكتب الإجابة فتُحفظ في ورقة "الأجوبة"
+  const ab = el('div', 'box addf'); ab.hidden = true;
+  const fld = (label, node) => { const l = el('label', '', label); ab.append(l, node); return node; };
+  const aq = fld('السؤال (كما يكتبه الزوار)', el('input')); aq.value = x.question.slice(0, 300); aq.maxLength = 300;
+  const ak = fld('الكلمات المفتاحية (افصل بفواصل)', el('input')); ak.maxLength = 300; ak.placeholder = 'مثال: قانون اوم, تيار, مقاومة';
+  const aa = fld('الإجابة', el('textarea')); aa.maxLength = 3000;
+  const al = fld('رابط الدرس (اختياري)', el('input')); al.dir = 'ltr'; al.maxLength = 500; al.placeholder = 'c/app.html#lesson-el-1';
+  const aRow = el('div', 'row'); const aSave = el('button', 'btn main', 'حفظ في بنك الأجوبة'); aSave.type = 'button';
+  const aMark = el('label'); const aChk = el('input'); aChk.type = 'checkbox'; aChk.checked = true; aMark.append(aChk, document.createTextNode(' وغيّر الحالة إلى «تم الرد»'));
+  aRow.append(aSave, aMark); ab.append(aRow);
+  addB.addEventListener('click', () => { ab.hidden = !ab.hidden; if (!ab.hidden) aa.focus(); });
+  aSave.addEventListener('click', async () => {
+    if (aq.value.trim().length < 3 || aa.value.trim().length < 3) { say('اكتب السؤال والإجابة.', 'err'); return; }
+    aSave.disabled = true;
+    try {
+      await call('addAnswer', aq.value, ak.value, aa.value, al.value);
+      if (aChk.checked && x.status !== 'تم الرد') { await call('setStatus', x.id, 'تم الرد'); x.status = 'تم الرد'; }
+      render(); say('أُضيفت الإجابة إلى بنك الأجوبة. سيجدها الوكيل من الآن.', 'ok');
+    } catch (e) { aSave.disabled = false; say('فشل الحفظ: ' + (e.message || e), 'err'); }
+  });
+
+  // الحذف مع تأكيد
+  const db = el('div', 'box'); db.hidden = true;
+  db.append(el('div', 'msg err', 'حذف هذا الاستفسار نهائيًا من الجدول؟'));
+  const dRow = el('div', 'row'); const dYes = el('button', 'btn danger main', 'نعم، احذف'); dYes.type = 'button'; const dNo = el('button', 'btn', 'إلغاء'); dNo.type = 'button';
+  dRow.append(dYes, dNo); db.append(dRow);
+  delB.addEventListener('click', () => { db.hidden = false; dNo.focus(); });
+  dNo.addEventListener('click', () => { db.hidden = true; });
+  dYes.addEventListener('click', async () => {
+    dYes.disabled = true;
+    try { await call('deleteInquiry', x.id); DATA = DATA.filter(y => y.id !== x.id); render(); say('تم الحذف.', 'ok'); }
+    catch (e) { dYes.disabled = false; say('فشل الحذف: ' + (e.message || e), 'err'); }
+  });
+
+  c.append(nb, ab, db);
+  return c;
+}
+
+$('refresh').addEventListener('click', load);
+['q', 'fs', 'fg'].forEach(id => $(id).addEventListener('input', render));
+document.querySelectorAll('.count').forEach(b => b.addEventListener('click', () => { $('fs').value = $('fs').value === b.dataset.s ? '' : b.dataset.s; render(); }));
+load();
+</script>
+</body>
+</html>
